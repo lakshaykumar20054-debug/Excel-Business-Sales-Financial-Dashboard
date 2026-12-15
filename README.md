@@ -36,3 +36,8 @@ Lakshay Kumar · [GitHub](https://github.com/lakshaykumar20054-debug) · [Portfo
 
 ## Excel dashboard build guide
 See [Excel_Dashboard_Build_Guide.md](Excel_Dashboard_Build_Guide.md) for calculated columns, KPI formulas, recommended charts and slicers. The repository currently contains the source CSV and guide; the native Excel workbook file is still pending.
+
+
+
+## Genuine public dataset (UCI Online Retail)
+Use `data/online_retail_sample_1000.csv` as the project source dataset (first 1,000 rows of UCI's original 541,909-row dataset). Do not use the earlier synthetic `sales_data.csv` as real business data. Attribution, licence and sample scope are documented in `DATA_SOURCE.md`. The sample includes cancellations/negative quantities; preserve them in raw data and define whether a KPI reports net sales or excludes cancelled invoices.
