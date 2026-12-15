@@ -1,12 +1,11 @@
 # Business Sales & Financial Dashboard (Excel)
 
-## Dataset source
-UCI Online Retail: https://archive.ics.uci.edu/dataset/352/online+retail
+**Tools:** Excel, Power Query, PivotTables and charts.
 
-The source has 541,909 historical transaction rows and is CC BY 4.0. Revenue = Quantity × UnitPrice. The source has no cost field, so do not claim profit or margin without a separately sourced cost table.
+**Dataset:** [UCI Online Retail](https://archive.ics.uci.edu/dataset/352/online+retail), 541,909 historical transaction rows, CC BY 4.0. Citation: Chen (2015), DOI 10.24432/C5BW33.
 
-## Project workflow
-See the reproducible analysis artifact in project_artifacts/Excel_Dashboard_Build_Guide.md. Download the source dataset from the provider before running/importing it. Keep the original source citation and license with any derived work.
+**Objective:** Analyze sales, orders, products, countries and monthly trends. Revenue is Quantity × UnitPrice. The source has no cost field, so profit/margin cannot be reported without a separately sourced cost table.
 
-## Current delivery status
-The README and project artifact are being added to this repository. Binary workbook/dashboard files and verified screenshots are not claimed as complete unless they are present in the repository.
+**Workflow:** Import the source workbook, clean data types, separate cancellations, create sales measures, build PivotTables and add slicers. See project_artifacts/Excel_Dashboard_Build_Guide.md.
+
+**Status:** Build guide added. A finished binary XLSX dashboard and verified screenshots are not yet included.
