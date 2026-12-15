@@ -1,55 +1,55 @@
-# Excel Dashboard Build Guide — Business Sales & Financial Performance
+# Excel Dashboard Build Guide — UCI Online Retail Sales Analysis
 
-This guide turns `sales_data.csv` into a working Excel analysis and dashboard. The source contains 24 synthetic orders dated in 2026. It is a learning dataset, not real business data.
+## Genuine source data
+Use `data/online_retail_sample_1000.csv`. This is the first 1,000 source rows from UCI's genuine Online Retail dataset, not fabricated data. The original UCI dataset contains 541,909 transaction line items. Attribution, licence and sample limitations are documented in `DATA_SOURCE.md`.
 
 ## Workbook structure
-Create four worksheets: `Sales_Data`, `Analysis`, `Dashboard`, and `Read_Me`. Import the CSV into `Sales_Data`, select the range and press **Ctrl+T**, confirm headers, and name the Excel Table **Sales**.
+Create four sheets: `Raw_Data`, `Clean_Data`, `Analysis`, and `Dashboard`. Import the CSV into `Raw_Data` and convert it to an Excel Table named `RetailRaw`.
 
-## Calculated columns
-Add these columns to the Sales table:
-- Revenue: `=[@Units]*[@Unit_Price]`
-- Total Cost: `=[@Units]*[@Unit_Cost]`
-- Profit: `=[@Revenue]-[@[Total Cost]]`
-- Profit Margin: `=IFERROR([@Profit]/[@Revenue],0)`
+The source fields are `InvoiceNo`, `StockCode`, `Description`, `Quantity`, `InvoiceDate`, `UnitPrice`, `CustomerID`, and `Country`.
 
-Format Revenue, Total Cost and Profit as currency; Profit Margin as percentage.
+## Data preparation
+- Preserve the original raw data unchanged.
+- Create a separate `Clean_Data` table and document every cleaning decision.
+- Convert InvoiceDate to a real Excel date/time and Quantity and UnitPrice to numeric fields.
+- Flag cancellations where InvoiceNo begins with `C`; do not silently discard them.
+- Keep negative quantities visible as returns/cancellations. For a net sales measure, retain the signed quantity.
+- CustomerID can be blank; do not invent missing customer identifiers.
+- Add a calculated `LineRevenue` column: `=[@Quantity]*[@UnitPrice]`.
+- Optionally add `IsCancellation`: `=LEFT([@InvoiceNo],1)="C"`.
 
 ## KPI cards
-On `Dashboard`, create KPI cards with:
-- Total Revenue: `=SUM(Sales[Revenue])`
-- Total Cost: `=SUM(Sales[Total Cost])`
-- Total Profit: `=SUM(Sales[Profit])`
-- Profit Margin: `=IFERROR(SUM(Sales[Profit])/SUM(Sales[Revenue]),0)`
-- Orders: `=COUNTA(Sales[Order_ID])`
-- Units Sold: `=SUM(Sales[Units])`
+Use formulas against the prepared table:
+- **Net Revenue:** `=SUM(RetailClean[LineRevenue])`
+- **Units (net):** `=SUM(RetailClean[Quantity])`
+- **Invoices:** `=COUNTA(UNIQUE(RetailClean[InvoiceNo]))` (Excel 365; cancellation invoices remain visible)
+- **Unique Products:** `=COUNTA(UNIQUE(RetailClean[StockCode]))`
+- **Countries:** `=COUNTA(UNIQUE(RetailClean[Country]))`
+- **Customers with ID:** `=COUNTA(UNIQUE(FILTER(RetailClean[CustomerID],RetailClean[CustomerID]<>"")))`
 
-Expected sample baseline: Revenue **170,050**, Cost **102,571**, Profit **67,479**, Profit Margin **39.68%**, 24 orders and 186 units.
+If reporting gross sales separately, define the cancellation/return exclusion rule clearly and calculate it as a separate measure. Never call the 1,000-row sample the full 541,909-row dataset.
 
 ## Analysis tables and charts
-Create PivotTables on `Analysis`:
-1. Revenue by Category: Rows = Category; Values = Sum of Revenue. Add a clustered column chart.
-2. Monthly Revenue: Rows = Order_Date (group by Months); Values = Sum of Revenue. Add a line chart.
-3. Profit by Region: Rows = Region; Values = Sum of Profit. Add a horizontal bar chart.
-4. Product Performance: Rows = Product; Values = Sum of Revenue and Sum of Profit.
+Build PivotTables:
+1. Revenue by Country — Rows: Country; Values: Sum of LineRevenue.
+2. Monthly Revenue — Rows: InvoiceDate grouped by month; Values: Sum of LineRevenue.
+3. Top Products — Rows: Description or StockCode; Values: Sum of Quantity and Sum of LineRevenue.
+4. Cancellation/Return Review — Rows: IsCancellation; Values: Count of InvoiceNo and Sum of Quantity.
+5. Customer Purchase Summary — Rows: CustomerID; Values: Count of InvoiceNo and Sum of LineRevenue; filter out blank CustomerID only for this customer-level view.
 
-Move charts to `Dashboard`, add descriptive titles, and format values consistently.
+Use a column chart for revenue by country, a line chart for monthly revenue, a horizontal bar chart for top products, and a small cancellation summary chart.
 
-## Interactive filters
-Insert slicers for **Region** and **Category** and a Timeline for **Order_Date**. Use Report Connections to connect them to all relevant PivotTables. Test each filter and clear it. See Microsoft's [Excel dashboard guide](https://support.microsoft.com/en-us/excel/create-and-share-a-dashboard-with-excel-and-microsoft-groups).
-
-## Suggested dashboard layout
-- Top: title and subtitle
-- First row: Revenue, Profit, Profit Margin, Orders, Units Sold KPI cards
-- Middle: Revenue by Category and Monthly Revenue
-- Bottom: Profit by Region and Product Performance
-- Side: Region and Category slicers plus Order Date timeline
-
-Use a dark navy background with teal highlights, readable labels and restrained chart colors. Hide gridlines on Dashboard.
+## Interactive dashboard
+Add slicers for Country and StockCode/Product and a Timeline for InvoiceDate. Connect them to relevant PivotTables. Use a dark navy and teal design, hide gridlines, add clear chart titles and note that the source is a 2010–2011 UK retailer dataset.
 
 ## Business questions
-Which category contributes most revenue? Which region generates most profit? Which month has highest revenue? Does the highest-revenue category also have the best margin? How do filters change the results? Write observations from the charts; do not invent causes.
+- Which countries contribute the most net revenue?
+- Which products account for the most quantity and revenue?
+- How does monthly revenue change across the sample's date range?
+- How many records are cancellation invoices or negative-quantity returns?
+- How do results change when blank CustomerID records are excluded from customer-level analysis?
 
 ## Refresh and quality checks
-Add new rows inside the Sales table, use **Data → Refresh All**, confirm dates and numeric fields are correctly typed, and test every slicer and timeline.
+Keep the raw sheet unchanged. Refresh all PivotTables after changing the clean table. Verify row counts, date parsing, blank CustomerID values, cancellation flags and signed quantities. Do not interpret the first 1,000 rows as a representative random sample.
 
-**File status:** This repository contains the source CSV and this build guide. This Markdown file is not an Excel workbook; a native `.xlsx` dashboard still needs to be generated.
+**Status:** Genuine UCI source sample and provenance note are in this repository. This guide is an implementation plan; a finished native `.xlsx` dashboard has not yet been uploaded.
