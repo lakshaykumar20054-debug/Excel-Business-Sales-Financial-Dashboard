@@ -18,6 +18,11 @@ def main():
     print("Reading the genuine UCI Online Retail dataset...")
     df = pd.read_excel(SOURCE, engine="openpyxl")
     original_rows = len(df)
+    if original_rows != 541909:
+        raise ValueError(
+            f"Unexpected source row count: {original_rows:,}. "
+            "The official UCI Online Retail release should contain 541,909 rows."
+        )
     df.columns = [str(c).strip() for c in df.columns]
 
     required = ["InvoiceNo", "StockCode", "Description", "Quantity", "InvoiceDate", "UnitPrice", "CustomerID", "Country"]
@@ -193,6 +198,22 @@ def main():
         for row in range(2, sh.max_row + 1):
             sh.cell(row, col).number_format = '"£"#,##0.00'
     wb.save(OUTPUT)
+
+    # Re-open the saved file and verify the key sheets and embedded charts.
+    check_wb = load_workbook(OUTPUT, read_only=False, data_only=False)
+    expected_sheets = {"Dashboard", "Dashboard Charts", "Monthly Sales",
+                       "Country Analysis", "Top Products", "Data Quality",
+                       "Clean Sales Data"}
+    missing_sheets = expected_sheets.difference(check_wb.sheetnames)
+    if missing_sheets:
+        raise RuntimeError(f"Workbook validation failed; missing sheets: {sorted(missing_sheets)}")
+    if len(check_wb["Dashboard Charts"]._charts) != 2:
+        raise RuntimeError("Workbook validation failed; expected 2 embedded charts.")
+    if check_wb.active.title != "Dashboard":
+        raise RuntimeError("Workbook validation failed; Dashboard is not the opening sheet.")
+    check_wb.close()
+
+    print("Workbook validation: PASS (7 sheets, 2 charts, Dashboard opens first)")
     print(f"SUCCESS: {OUTPUT}")
     print(f"Rows analysed: {len(sales):,} | Revenue: £{total_revenue:,.2f} | Orders: {total_orders:,}")
     print("Note: Revenue is not profit; the source dataset has no cost field.")
