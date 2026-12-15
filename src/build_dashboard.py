@@ -138,6 +138,17 @@ def main():
     ws.freeze_panes = "A2"
     ws.auto_filter.ref = "A2:B6"
 
+    # Put charts on a dedicated visible sheet. This avoids the earlier layout
+    # problem where charts were positioned far to the right of the KPI table.
+    charts_ws = wb.create_sheet("Dashboard Charts")
+    charts_ws.sheet_view.showGridLines = False
+    charts_ws["A1"] = "BUSINESS SALES — CHARTS"
+    charts_ws["A1"].font = Font(size=18, bold=True, color=white)
+    charts_ws["A1"].fill = PatternFill("solid", fgColor=navy)
+    charts_ws.merge_cells("A1:P1")
+    charts_ws.row_dimensions[1].height = 34
+    charts_ws.column_dimensions["A"].width = 18
+
     # Monthly revenue trend chart
     mws = wb["Monthly Sales"]
     chart = LineChart()
@@ -145,29 +156,36 @@ def main():
     chart.y_axis.title = "Revenue (£)"
     chart.x_axis.title = "Month"
     chart.style = 13
-    chart.height = 8
-    chart.width = 16
+    chart.height = 9
+    chart.width = 22
     data = Reference(mws, min_col=2, min_row=1, max_row=mws.max_row)
     cats = Reference(mws, min_col=1, min_row=2, max_row=mws.max_row)
     chart.add_data(data, titles_from_data=True)
     chart.set_categories(cats)
-    ws.add_chart(chart, "D2")
+    charts_ws.add_chart(chart, "A3")
 
     # Top 10 countries by revenue chart
-    cws = wb["Country Analysis"]
+    country_ws = wb["Country Analysis"]
     bar = BarChart()
     bar.type = "bar"
     bar.style = 10
     bar.title = "Top 10 Countries by Revenue"
     bar.x_axis.title = "Revenue (£)"
     bar.y_axis.title = "Country"
-    bar.height = 9
-    bar.width = 16
-    data = Reference(cws, min_col=2, min_row=1, max_row=min(11, cws.max_row))
-    cats = Reference(cws, min_col=1, min_row=2, max_row=min(11, cws.max_row))
+    bar.height = 11
+    bar.width = 22
+    data = Reference(country_ws, min_col=2, min_row=1, max_row=min(11, country_ws.max_row))
+    cats = Reference(country_ws, min_col=1, min_row=2, max_row=min(11, country_ws.max_row))
     bar.add_data(data, titles_from_data=True)
     bar.set_categories(cats)
-    ws.add_chart(bar, "D20")
+    charts_ws.add_chart(bar, "A22")
+
+    # Make the dashboard the first sheet shown when the workbook opens.
+    ws["A13"] = "Charts are on the 'Dashboard Charts' sheet."
+    ws["A13"].font = Font(italic=True, color="526579")
+    ws.sheet_view.zoomScale = 90
+    charts_ws.sheet_view.zoomScale = 75
+    wb.active = 0
 
     # Currency formatting for revenue columns
     for sheet, col in [("Monthly Sales", 2), ("Country Analysis", 2), ("Top Products", 3)]:
