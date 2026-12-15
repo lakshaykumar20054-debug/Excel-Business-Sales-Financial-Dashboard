@@ -32,3 +32,7 @@ Open [the project page](index.html) to view the responsive HTML/CSS project over
 
 ## Author
 Lakshay Kumar · [GitHub](https://github.com/lakshaykumar20054-debug) · [Portfolio](https://lakshaykumar20054-debug.github.io/)
+
+
+## Excel dashboard build guide
+See [Excel_Dashboard_Build_Guide.md](Excel_Dashboard_Build_Guide.md) for calculated columns, KPI formulas, recommended charts and slicers. The repository currently contains the source CSV and guide; the native Excel workbook file is still pending.
