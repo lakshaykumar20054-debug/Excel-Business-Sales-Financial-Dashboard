@@ -1,16 +1,7 @@
-# Excel Dashboard Build Guide
+# Current Excel Dashboard Documentation
 
-Source: UCI Online Retail, https://archive.ics.uci.edu/dataset/352/online+retail
-License: CC BY 4.0. Citation: Chen (2015), DOI 10.24432/C5BW33.
+This project now includes a generated workbook: `Business_Sales_Financial_Dashboard.xlsx`.
 
-Import Online Retail.xlsx using Data > Get Data > From Workbook. Preserve the raw query. Set InvoiceDate to Date/Time, Quantity to Whole Number and UnitPrice to Decimal. Add IsCancellation based on InvoiceNo beginning with C. Add LineSales = Quantity * UnitPrice.
+The up-to-date workbook structure, dataset provenance, metric definitions, data-quality rules and build instructions are maintained in the repository's [Excel Dashboard Build Guide](../Excel_Dashboard_Build_Guide.md) and [README](../README.md).
 
-Create PivotTables:
-1. Monthly sales by InvoiceDate.
-2. Sales and order count by Country.
-3. Top products by units and sales.
-4. Cancellation value and count by month.
-
-Dashboard KPIs: gross sales, distinct orders, identified customers and units sold. Add Country and Month slicers. Format sales as GBP.
-
-Data caveat: UCI does not provide cost of goods sold. Do not calculate profit or margin from fabricated costs. The repository currently contains this build guide, not a completed XLSX workbook.
+The workbook reports revenue only. Profit and margin are not calculated because the UCI source has no cost or expense fields.
