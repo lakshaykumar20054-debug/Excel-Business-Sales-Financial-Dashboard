@@ -1,7 +1,5 @@
 # Excel Dashboard Guide
 
-For the project-specific dataset columns, calculated fields, KPI formulas, recommended charts and slicers, use the detailed guide here:
+The current workbook is `Business_Sales_Financial_Dashboard.xlsx`. For its sheets, source data, KPI definitions, data-quality rules and reproducible build steps, see [Excel_Dashboard_Build_Guide.md](Excel_Dashboard_Build_Guide.md) and [README.md](README.md).
 
-[Open Excel_Dashboard_Build_Guide.md](Excel_Dashboard_Build_Guide.md)
-
-The detailed guide is the source of truth for this repository. The sample dataset is synthetic. A native Excel workbook is not included yet.
+The project uses the official UCI Online Retail dataset. It reports revenue only; profit and margin are not calculated because the source contains no cost data.
