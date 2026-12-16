@@ -4,6 +4,8 @@
 **Dataset:** UCI Machine Learning Repository — Online Retail (CC BY 4.0)  
 **Currency:** GBP (£)
 
+[Download the finished Excel workbook](Business_Sales_Financial_Dashboard.xlsx) · [Open the project page](https://lakshaykumar20054-debug.github.io/Excel-Business-Sales-Financial-Dashboard/)
+
 ## Project objective
 Analyze historical online-retail transactions and present a recruiter-friendly Excel dashboard covering sales performance, product contribution, country performance, monthly trends and cancellation activity.
 
