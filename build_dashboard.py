@@ -84,5 +84,46 @@ for c in meta[1]: c.font=Font(bold=True,color=white); c.fill=PatternFill("solid"
 for row in meta.iter_rows(min_row=2):
     row[0].font=Font(bold=True,color=navy)
     row[1].alignment=Alignment(wrap_text=True)
+# Data quality and metric definitions: make source limitations visible to recruiters.
+quality = wb.create_sheet("Data Quality")
+quality.sheet_view.showGridLines = False
+quality_rows = [
+    ("CHECK", "RESULT", "NOTES"),
+    ("Source transaction lines", int(len(df)), "Full UCI Online Retail source downloaded by the workflow."),
+    ("Valid sales lines", int(len(valid)), "Non-cancelled lines with valid dates, positive quantities and positive unit prices."),
+    ("Cancellation lines", int(df["IsCancellation"].sum()), "Invoices beginning with C; excluded from sales KPIs and summarized separately."),
+    ("Missing InvoiceDate", int(df["InvoiceDate"].isna().sum()), "Rows with invalid or missing invoice dates."),
+    ("Missing CustomerID", int(df["CustomerID"].isna().sum()), "Customer IDs are not imputed; customer KPI counts identified IDs only."),
+    ("Missing Description", int(df["Description"].isna().sum()), "Descriptions are not fabricated."),
+    ("Non-positive quantity", int((df["Quantity"] <= 0).sum()), "Returns/adjustments are retained in source context but excluded from positive sales KPI."),
+    ("Non-positive unit price", int((df["UnitPrice"] <= 0).sum()), "Excluded from positive sales KPI."),
+    ("Revenue definition", "Quantity × UnitPrice", "Positive-quantity, positive-price, non-cancelled transaction lines; currency GBP."),
+    ("Profit / margin", "Not calculated", "The UCI source has no cost-of-goods-sold or expense fields."),
+    ("Source period", f"{df['InvoiceDate'].min():%Y-%m-%d} to {df['InvoiceDate'].max():%Y-%m-%d}", "Dates parsed from InvoiceDate."),
+    ("Dataset limitation", "Historical source data", "One UK non-store online retailer; not a representative sample of all retail businesses."),
+]
+for row in quality_rows:
+    quality.append(list(row))
+for cell in quality[1]:
+    cell.font = Font(bold=True, color=white)
+    cell.fill = PatternFill("solid", fgColor=navy)
+for row in quality.iter_rows(min_row=2):
+    row[0].font = Font(bold=True, color=navy)
+    for cell in row:
+        cell.alignment = Alignment(vertical="top", wrap_text=True)
+quality.column_dimensions["A"].width = 28
+quality.column_dimensions["B"].width = 32
+quality.column_dimensions["C"].width = 88
+quality.freeze_panes = "A2"
+quality.auto_filter.ref = quality.dimensions
+quality.row_dimensions[1].height = 24
+for row in range(2, quality.max_row + 1):
+    quality.row_dimensions[row].height = 30
+
+# Keep the dashboard's scope and limitations explicit.
+dash.merge_cells("A24:O24")
+dash["A24"] = "Revenue only — source contains no cost data, so profit and margin are not reported. Cancellations are reviewed separately."
+dash["A24"].font = Font(italic=True, color=gray, size=9)
+dash["A24"].alignment = Alignment(wrap_text=True)
 wb.save(OUT)
 print(f"Created {OUT.name}; source rows={len(df):,}; valid sales lines={len(valid):,}; gross sales=£{gross_sales:,.2f}")
